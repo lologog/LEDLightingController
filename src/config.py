@@ -11,7 +11,11 @@ PWM_MAX = 65535
 DEBOUNCE_MS = 50
 
 # Automatic mode configuration
-CYCLE_TIME_MS = 3000
+MIN_CYCLE_MS = 1000
+MAX_CYCLE_MS = 5000
+
+# ADC configuration
+ADC_MAX = 65535
 
 # REPL output interval
 PRINT_INTERVAL_MS = 200
