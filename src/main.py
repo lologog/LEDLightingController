@@ -35,7 +35,7 @@ def print_status():
     mode_name = "MANUAL" if mode == MANUAL else "AUTO"
     duty_cycle = led.duty_u16() * 100 / PWM_MAX
 
-    print(f"Mode: {mode_name} | PWM: {duty_cycle:1f}%")
+    print(f"Mode: {mode_name} | PWM: {duty_cycle:.1f}%")
 
 # Handle button interrupt with debouncing
 def handle_button(pin):
@@ -64,7 +64,7 @@ def manual_mode():
     value = read_potentiometer()
     set_brightness(value)
 
-# Temporary brightness setting for automatic mode
+# Automatically fade the LED in and out
 def auto_mode():
     global cycle_start
 
