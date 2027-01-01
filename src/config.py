@@ -9,3 +9,6 @@ PWM_MAX = 65535
 
 # Button configuration
 DEBOUNCE_MS = 50
+
+# Automatic mode configuration
+CYCLE_TIME_MS = 3000

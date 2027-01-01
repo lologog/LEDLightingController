@@ -1,6 +1,6 @@
 from machine import Pin, ADC, PWM
 from time import sleep_ms, ticks_ms, ticks_diff
-from config import LED_PIN, POT_PIN, BUTTON_PIN, PWM_FREQ, PWM_MAX, DEBOUNCE_MS
+from config import LED_PIN, POT_PIN, BUTTON_PIN, PWM_FREQ, PWM_MAX, DEBOUNCE_MS, CYCLE_TIME_MS
 
 # Initialize the LED with PWM
 led = PWM(Pin(LED_PIN))
@@ -20,6 +20,7 @@ AUTO = 1
 mode = MANUAL
 last_press = None
 button_pressed = False
+cycle_start = 0
 
 # Read the ADC value
 def read_potentiometer():
@@ -41,10 +42,11 @@ def handle_button(pin):
 
 # Switch between manual and automatic modes
 def switch_mode():
-    global mode
+    global mode, cycle_start
 
     if mode == MANUAL:
         mode = AUTO
+        cycle_start = ticks_ms()
         print("Mode: AUTO")
     else:
         mode = MANUAL
@@ -57,7 +59,26 @@ def manual_mode():
 
 # Temporary brightness setting for automatic mode
 def auto_mode():
-    set_brightness(PWM_MAX // 2)
+    global cycle_start
+
+    current_time = ticks_ms()
+    elapsed = ticks_diff(current_time, cycle_start)
+    half_cycle = CYCLE_TIME_MS // 2
+
+    # Start a new cycle
+    if elapsed >= CYCLE_TIME_MS:
+        cycle_start = current_time
+        elapsed = 0
+
+    # Gradually increase brightness
+    if elapsed < half_cycle:
+        brightness = elapsed * PWM_MAX // half_cycle
+
+    # Gradually decrease brightness
+    else:
+        brightness = (CYCLE_TIME_MS - elapsed) * PWM_MAX // half_cycle
+
+    set_brightness(brightness)
 
 def main():
     global button_pressed
