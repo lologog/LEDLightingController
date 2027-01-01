@@ -1,6 +1,6 @@
 from machine import Pin, ADC, PWM
 from time import sleep_ms, ticks_ms, ticks_diff
-from config import LED_PIN, POT_PIN, BUTTON_PIN, PWM_FREQ, PWM_MAX, DEBOUNCE_MS, CYCLE_TIME_MS
+from config import LED_PIN, POT_PIN, BUTTON_PIN, PWM_FREQ, PWM_MAX, DEBOUNCE_MS, CYCLE_TIME_MS, PRINT_INTERVAL_MS
 
 # Initialize the LED with PWM
 led = PWM(Pin(LED_PIN))
@@ -29,6 +29,13 @@ def read_potentiometer():
 # Set the PWM duty cycle
 def set_brightness(value):
     led.duty_u16(value)
+
+# Display the current mode and PWM duty cycle
+def print_status():
+    mode_name = "MANUAL" if mode == MANUAL else "AUTO"
+    duty_cycle = led.duty_u16() * 100 / PWM_MAX
+
+    print(f"Mode: {mode_name} | PWM: {duty_cycle:1f}%")
 
 # Handle button interrupt with debouncing
 def handle_button(pin):
@@ -86,6 +93,9 @@ def main():
     # Register the button interrupt
     button.irq(trigger=Pin.IRQ_FALLING, handler=handle_button)
 
+    # Initialize the status timer
+    last_print = ticks_ms()
+
     print("Mode: MANUAL")
 
     while True:
@@ -99,6 +109,13 @@ def main():
             manual_mode()
         else:
             auto_mode()
+
+        # Display the current status periodically
+        current_time = ticks_ms()
+
+        if ticks_diff(current_time, last_print) >= PRINT_INTERVAL_MS:
+            print_status()
+            last_print = current_time
 
         sleep_ms(10)
 

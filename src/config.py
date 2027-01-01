@@ -12,3 +12,6 @@ DEBOUNCE_MS = 50
 
 # Automatic mode configuration
 CYCLE_TIME_MS = 3000
+
+# REPL output interval
+PRINT_INTERVAL_MS = 200
